@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beposo Gift Shop</title>
+  <!-- favicon -->
+  <link rel="icon" href="beposoGiftshop.png" type="image/png">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+
+    header {
+      background: #444;
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    header .logo {
+      width: 50px;
+      height: 50px;
+      position: absolute;
+      left: 20px;
+      display: block;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 5px;
+    }
+
+    /* vertical stacked header text */
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #fff;
+    }
+
+    header h1 {
+      margin: 0;
+      color: #fff;
+      /* static text, no animation */
+    }
+
+    /* hamburger/mushroom menu button */
+    .menu-toggle {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      display: none; /* shown only on mobile */
+    }
+
+    /* responsive nav */
+    @media (max-width: 600px) {
+      .menu-toggle {
+        display: block;
+      }
+      nav {
+        display: none;
+        flex-direction: column;
+        background: #222;
+      }
+      nav.open {
+        display: flex;
+      }
+      nav a {
+        margin: 10px 0;
+      }
+    }
+
+    nav {
+      background: #222;
+      padding: 10px;
+      display: none;
+    }
+
+    /* show nav horizontally on larger screens */
+    @media (min-width: 601px) {
+      nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+    }
+
+    nav a {
+      color: #fff;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    section {
+      padding: 40px 20px;
+    }
+
+    section h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #444;
+      text-decoration: underline;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .catalog-item {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .catalog-item img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: linear-gradient(45deg, #e0e0e0 25%, transparent 25%, transparent 75%, #e0e0e0 75%, #e0e0e0),
+                  linear-gradient(45deg, #e0e0e0 25%, transparent 25%, transparent 75%, #e0e0e0 75%, #e0e0e0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      background-color: #f5f5f5;
+    }
+
+    .catalog-item button {
+      margin: 8px 5px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .available { background: #28a745; color: #fff; }
+    .sold { background: #dc3545; color: #fff; }
+    .discounted { background: #ffc107; color: #000; }
+    .buy-btn { background: #0066ff; color: #fff; transition: all 0.3s ease; }
+    .buy-btn:hover { background: #0052cc; transform: scale(1.05); }
+
+    footer {
+      background: #333;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      padding: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-left, .footer-right {
+      flex: 1;
+      min-width: 250px;
+      margin: 10px;
+    }
+
+    .footer-left h3 {
+      margin-top: 0;
+    }
+
+    .footer-left a {
+      display: block;
+      color: #fff;
+      text-decoration: none;
+      margin: 5px 0;
+    }
+
+    #backToTop {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #444;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      z-index: 99;
+    }
+
+    .floating-icon {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 100;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .floating-icon:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .floating-icon svg {
+      width: 35px;
+      height: 35px;
+      fill: #fff;
+    }
+
+    .popup {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+      display: none;
+      min-width: 250px;
+    }
+
+    .popup.show {
+      display: block;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .popup h4 {
+      margin-top: 0;
+      color: #667eea;
+    }
+
+    .popup p {
+      margin: 10px 0;
+      font-size: 14px;
+    }
+
+    .popup a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .popup a:hover {
+      text-decoration: underline;
+    }
+
+    /* Image lightbox modal */
+    .image-modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .image-modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      max-width: 90%;
+      max-height: 90vh;
+      position: relative;
+    }
+
+    .modal-content img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      max-height: 85vh;
+      object-fit: contain;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      font-size: 36px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: transform 0.2s ease;
+    }
+
+    .modal-close:hover {
+      transform: scale(1.2);
+    }
+
+    .catalog-item img {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .catalog-item img:hover {
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="beposoGiftshop.png" alt="Beposo Gift Shop Logo" class="logo">
+    <h1>Beposo Gift Shop</h1>
+    <button id="menuToggle" class="menu-toggle" aria-label="Toggle navigation menu">&#9776;</button>
+  </header>
+
+  <nav>
+    <a href="#new-arrivals">New Arrivals</a>
+    <a href="#sales">Sales</a>
+    <a href="#old-stock">Old Stock</a>
+    <a href="#mens-wear">Mens Wear</a>
+    <a href="#ladies-corner">Ladies Corner</a>
+    <a href="#contact">Contact Us</a>
+  </nav>
+
+  <!-- New Arrivals -->
+  <section id="new-arrivals">
+    <h2>New Arrivals</h2>
+    <div class="catalog-grid" id="new-arrivals-grid">
+      <!-- Dynamically populated with fabric images -->
+    </div>
+  </section>
+
+  <!-- Sales -->
+  <section id="sales">
+    <h2>Sales</h2>
+    <div class="catalog-grid" id="sales-grid">
+      <!-- Dynamically populated with fabric images -->
+    </div>
+  </section>
+
+  <!-- Old Stock -->
+  <section id="old-stock">
+    <h2>Old Stock</h2>
+    <div class="catalog-grid" id="old-stock-grid">
+      <!-- Dynamically populated with fabric images -->
+    </div>
+  </section>
+
+  <!-- Mens Wear -->
+  <section id="mens-wear">
+    <h2>Mens Wear</h2>
+    <div class="catalog-grid" id="mens-wear-grid">
+      <!-- Dynamically populated with fabric images -->
+    </div>
+  </section>
+
+  <!-- Ladies Corner -->
+  <section id="ladies-corner">
+    <h2>Ladies Corner</h2>
+    <div class="catalog-grid" id="ladies-corner-grid">
+      <!-- Dynamically populated with fabric images -->
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <div class="footer-left">
+      <h3>Contact Us</h3>
+      <a href="mailto:info@fabriccompany.com">Email</a>
+      <a href="#">Facebook</a>
+      <a href="#">TikTok</a>
+    </div>
+    <div class="footer-right">
+      <h3>Our Location</h3>
+      <iframe src="https://maps.google.com/maps?q=Accra%20Ghana&t=&z=13&ie=UTF8&iwloc=&output=embed" 
+              width="100%" height="200" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+  </footer>
+
+  <!-- Image Lightbox Modal -->
+  <div class="image-modal" id="imageModal">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose">&times;</button>
+      <img id="modalImage" src="" alt="Enlarged Fabric Image">
+    </div>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button id="backToTop">&#8679;</button>
+
+  <!-- Floating Customer Service Icon -->
+  <div class="floating-icon" id="customerService">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12h-8v-2h8v2zm0-3h-8V9h8v2zm0-3H4V4h14v4z"/>
+    </svg>
+  </div>
+
+  <!-- Customer Service Popup -->
+  <div class="popup" id="servicePopup">
+    <h4>Customer Service</h4>
+    <p>Need help? We're here to assist!</p>
+    <p>📧 <a href="mailto:info@fabriccompany.com?subject=Inquiry&body=Hello%20Fabric%20Company" target="_blank">Email us</a></p>
+    <p>📱 <a href="tel:+233123456789">Call us</a></p>
+    <p>💬 <a href="https://wa.me/233123456789?text=Hello%20Fabric%20Company" target="_blank">WhatsApp Chat</a></p>
+  </div>
+
+  <script>
+    // image lists for each catalogue section (unique per product)
+    const newArrivalsImages = [
+      'images/ankara_1.jpeg',
+      'images/ankara_2.jpeg',
+      'images/ankara_3.jpeg',
+      'images/ankara_4.jpeg',
+      'images/ankara_5.jpeg',
+      'images/ankara_6.jpeg'
+    ];
+    // status for each new arrival (available, sold, or discounted)
+    const newArrivalsStatuses = [
+      'available',
+      'available',
+      'discounted',
+      'available',
+      'Available',
+      'available'
+    ];
+
+    const salesImages = [
+      'images/sale1.jpg',
+      'images/sale2.jpg',
+      'images/sale3.jpg',
+      'images/sale4.jpg',
+      'images/sale5.jpg',
+      'images/sale6.jpg'
+    ];
+    // status for each sale item
+    const salesStatuses = [
+      'discounted',
+      'discounted',
+      'available',
+      'discounted',
+      'discounted',
+      'available'
+    ];
+
+    const oldStockImages = [
+      'images/old1.jpg',
+      'images/old2.jpg',
+      'images/old3.jpg',
+      'images/old4.jpg',
+      'images/old5.jpg',
+      'images/old6.jpg'
+    ];
+    // status for each old stock item
+    const oldStockStatuses = [
+      'sold',
+      'sold',
+      'available',
+      'sold',
+      'sold',
+      'available'
+    ];
+
+    // Mens Wear images
+    const mensWearImages = [
+      'images/mens1.jpg',
+      'images/mens2.jpg',
+      'images/mens3.jpg',
+      'images/mens4.jpg',
+      'images/mens5.jpg',
+      'images/mens6.jpg'
+    ];
+    // status for each mens wear item
+    const mensWearStatuses = [
+      'available',
+      'available',
+      'discounted',
+      'available',
+      'available',
+      'sold'
+    ];
+
+    // Ladies Corner images
+    const ladiesCornerImages = [
+      'images/ladies1.jpg',
+      'images/ladies2.jpg',
+      'images/ladies3.jpg',
+      'images/ladies4.jpg',
+      'images/ladies5.jpg',
+      'images/ladies6.jpg'
+    ];
+    // status for each ladies corner item
+    const ladiesCornerStatuses = [
+      'available',
+      'discounted',
+      'available',
+      'discounted',
+      'available',
+      'available'
+    ];
+
+    // Function to create catalog item HTML for a specific image and status
+    function createCatalogItem(imageUrl, status) {
+      const statusText = status.charAt(0).toUpperCase() + status.slice(1);
+      const price = Math.floor(Math.random() * 50) + 5;
+      const itemId = 'item-' + Math.random().toString(36).substr(2, 9);
+      
+      return `
+        <div class="catalog-item" data-item-id="${itemId}" data-image="${imageUrl}" data-price="${price}" data-status="${statusText}">
+          <img src="${imageUrl}" alt="Fabric" onerror="this.src='https://via.placeholder.com/250x180'">
+          <p><strong>₵${price}.99</strong></p>
+          <button class="${status}">${statusText}</button>
+          <button class="buy-btn" data-item-id="${itemId}">Buy</button>
+        </div>
+      `;
+    }
+
+    // Function to handle Buy button clicks
+    function setupBuyButtons() {
+      const buyButtons = document.querySelectorAll('.buy-btn');
+      buyButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const itemId = this.getAttribute('data-item-id');
+          const catalogItem = document.querySelector(`[data-item-id="${itemId}"]`);
+          const imageUrl = catalogItem.getAttribute('data-image');
+          const price = catalogItem.getAttribute('data-price');
+          const status = catalogItem.getAttribute('data-status');
+          
+          // Create WhatsApp message with product details
+          const message = `Hello, I'm interested in this fabric.\n\nPrice: ₵${price}.99\nStatus: ${status}\nImage: ${imageUrl}`;
+          const whatsappNumber = '+233123456789'; // Your WhatsApp number
+          const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+          
+          // Open WhatsApp
+          window.open(whatsappUrl, '_blank');
+        });
+      });
+    }
+
+    // Populate catalog grids
+    function populateCatalogs() {
+      const newArrivalsGrid = document.getElementById('new-arrivals-grid');
+      const salesGrid = document.getElementById('sales-grid');
+      const oldStockGrid = document.getElementById('old-stock-grid');
+      const mensWearGrid = document.getElementById('mens-wear-grid');
+      const ladiesCornerGrid = document.getElementById('ladies-corner-grid');
+
+      newArrivalsImages.forEach((img, index) => {
+        newArrivalsGrid.innerHTML += createCatalogItem(img, newArrivalsStatuses[index]);
+      });
+      salesImages.forEach((img, index) => {
+        salesGrid.innerHTML += createCatalogItem(img, salesStatuses[index]);
+      });
+      oldStockImages.forEach((img, index) => {
+        oldStockGrid.innerHTML += createCatalogItem(img, oldStockStatuses[index]);
+      });
+      mensWearImages.forEach((img, index) => {
+        mensWearGrid.innerHTML += createCatalogItem(img, mensWearStatuses[index]);
+      });
+      ladiesCornerImages.forEach((img, index) => {
+        ladiesCornerGrid.innerHTML += createCatalogItem(img, ladiesCornerStatuses[index]);
+      });
+      
+      // Setup buy button listeners
+      setupBuyButtons();
+    }
+
+    // Back to Top button
+    const backToTop = document.getElementById('backToTop');
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Customer Service Icon
+    const customerService = document.getElementById('customerService');
+    const servicePopup = document.getElementById('servicePopup');
+
+    customerService.addEventListener('click', () => {
+      servicePopup.classList.toggle('show');
+    });
+
+    // Close popup when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!customerService.contains(e.target) && !servicePopup.contains(e.target)) {
+        servicePopup.classList.remove('show');
+      }
+    });
+
+    // Populate catalogs on page load
+    window.addEventListener('load', populateCatalogs);
+
+    // Image lightbox functionality
+    const imageModal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalClose = document.getElementById('modalClose');
+
+    // open modal when image is clicked
+    document.addEventListener('click', (e) => {
+      if (e.target.matches('.catalog-item img')) {
+        modalImage.src = e.target.src;
+        imageModal.classList.add('show');
+      }
+    });
+
+    // Close modal when X button is clicked
+    modalClose.addEventListener('click', () => {
+      imageModal.classList.remove('show');
+    });
+
+    // Close modal when background is clicked
+    imageModal.addEventListener('click', (e) => {
+      if (e.target === imageModal) {
+        imageModal.classList.remove('show');
+      }
+    });
+
+    // Close modal when Escape key is pressed
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && imageModal.classList.contains('show')) {
+        imageModal.classList.remove('show');
+      }
+    });
+
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navElement = document.querySelector('nav');
+    function toggleNav() {
+      if (navElement) {
+        navElement.classList.toggle('open');
+      }
+    }
+
+    if (menuToggle && navElement) {
+      menuToggle.addEventListener('click', toggleNav);
+    }
+
+    // hide nav when clicking hamburger again
+    if (menuToggle && navElement) {
+      menuToggle.addEventListener('blur', () => {
+        // optional: close nav when toggle loses focus
+        navElement.classList.remove('open');
+      });
+    }
+
+    // ensure nav visibility adjusts on resize
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 600 && navElement) {
+        navElement.classList.remove('open');
+      }
+    });
+  </script>
+
+</body>
+</html>
